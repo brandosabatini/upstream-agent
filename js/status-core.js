@@ -7,13 +7,13 @@
 
 /**
  * The services Upstream watches. Each publishes an Atlassian Statuspage-compatible
- * /api/v2/summary.json. "llm" services are the routers agent sites send model calls to;
+ * /api/v2/summary.json with an Access-Control-Allow-Origin: * header, checked by
+ * the build (.github/workflows/pages.yml). "llm" services are the routers agent sites send model calls to;
  * "host" services are where agent sites and their public files live.
  */
 export const SERVICES = [
   { id: "anthropic", name: "Anthropic (Claude API)", kind: "llm", page: "https://status.claude.com" },
   { id: "openai", name: "OpenAI API", kind: "llm", page: "https://status.openai.com" },
-  { id: "openrouter", name: "OpenRouter", kind: "llm", page: "https://status.openrouter.ai" },
   { id: "github", name: "GitHub (incl. Pages)", kind: "host", page: "https://www.githubstatus.com" },
   { id: "cloudflare", name: "Cloudflare (incl. Pages, Workers)", kind: "host", page: "https://www.cloudflarestatus.com" },
   { id: "vercel", name: "Vercel", kind: "host", page: "https://www.vercel-status.com" },

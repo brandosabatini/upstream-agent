@@ -13,7 +13,7 @@ export class UpstreamActions {
   static boardAction(execute) {
     return {
       name: "get_status_board",
-      description: "Read the live status of every watched AI provider (Anthropic, OpenAI, OpenRouter) and host (GitHub Pages, Cloudflare, Vercel, Netlify): level up/degraded/down/maintenance/unknown, open incidents with links, affected components, and whether each came live or from the saved snapshot with its time. Changes nothing. Call it for any 'is anything down' question.",
+      description: "Read the live status of every watched AI provider (Anthropic, OpenAI) and host (GitHub Pages, Cloudflare, Vercel, Netlify): level up/degraded/down/maintenance/unknown, open incidents with links, affected components, and whether each came live or from the saved snapshot with its time. Changes nothing. Call it for any 'is anything down' question.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: execute,

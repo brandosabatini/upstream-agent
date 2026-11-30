@@ -29,7 +29,7 @@ function setSummaries() {
   for (const service of SERVICES) {
     SUMMARIES[new URL(service.page).host] = summary("none", "All Systems Operational");
   }
-  SUMMARIES["status.openrouter.ai"] = summary("major", "Partial System Outage", [
+  SUMMARIES["www.vercel-status.com"] = summary("major", "Partial System Outage", [
     { name: "Elevated 503s on chat completions", impact: "major", status: "investigating", updated_at: "2026-11-30T20:00:00Z", shortlink: "https://stspg.io/abc" },
   ], [{ name: "API", status: "major_outage" }]);
 }
@@ -71,8 +71,8 @@ test("verdict rules: who is at fault", () => {
     [{ service: "anthropic", http_status: 401 }, up(), "your_key"],
     [{ service: "anthropic", http_status: 403 }, down(), "your_key"],
     [{ service: "openai", error_text: "Incorrect API key provided" }, up(), "your_key"],
-    [{ service: "openrouter", http_status: 402 }, up(), "your_quota"],
-    [{ service: "openrouter", http_status: 421 }, up(), "your_request"],
+    [{ service: "openai", http_status: 402 }, up(), "your_quota"],
+    [{ service: "openai", http_status: 421 }, up(), "your_request"],
     [{ service: "openai", http_status: 404, error_text: "The model gpt-x does not exist" }, up(), "your_request"],
     [{ service: "openai", http_status: 429 }, up(), "your_quota"],
     [{ service: "openai", http_status: 429 }, degraded(), "provider_degraded"],
@@ -107,7 +107,7 @@ test("normalize: levels, open incidents only, https links only", () => {
 
 test("reader: live first, then the saved snapshot, then unknown", async () => {
   const reader = () => new StatusReader(fakeFetch, `${BASE}/status/snapshot.json`);
-  assert.equal((await reader().read("openrouter")).source, "live");
+  assert.equal((await reader().read("vercel")).source, "live");
   BLOCKED.add("status.openai.com");
   SNAPSHOT = { generated_at: "2026-11-30T19:45:00Z", services: { openai: { checked_at: "2026-11-30T19:45:00Z", summary: summary("minor", "Degraded Performance") } } };
   const fromSnapshot = await reader().read("openai");
@@ -161,15 +161,15 @@ test("network: valid, and one agent turn runs diagnose_error through the runtime
   assert.deepEqual(validateNetwork(network).errors, []);
   const { registry } = await pageRegistry();
   const model = new ScriptedModel([
-    { tool: "website_diagnose_error", arguments: { service: "openrouter", http_status: 503 } },
-    { text: "OpenRouter is having an outage, not you." },
+    { tool: "website_diagnose_error", arguments: { service: "vercel", http_status: 503 } },
+    { text: "Vercel is having an outage, not you." },
   ]);
   const ctx = {
     network, manifest, actions: registry, baseOrigin: BASE, displayOrigin: new URL(BASE).host,
     trace: new TraceBus(), isTop: true, frontMan: network.findFrontMan(), history: [], llm: model,
     confirmWebsiteActions: async () => true,
   };
-  const result = await runAgent(ctx, ctx.frontMan, "OpenRouter gave me 503. Is it them?", null, []);
+  const result = await runAgent(ctx, ctx.frontMan, "My Vercel deploy gave me 503. Is it them?", null, []);
   const receipt = model.toolResults(1)[0];
   assert.equal(receipt.status, "succeeded");
   assert.equal(receipt.result.verdict, "provider_outage");

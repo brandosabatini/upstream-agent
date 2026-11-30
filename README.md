@@ -8,7 +8,7 @@ someone else's host. When a call fails, the visitor sees "Error 503" and nobody 
 whether to wait, switch provider or fix their key. Upstream answers that question for
 people **and for other agent sites**.
 
-- **Status board:** live status of Anthropic, OpenAI, OpenRouter, GitHub Pages,
+- **Status board:** live status of Anthropic, OpenAI, GitHub Pages,
   Cloudflare, Vercel and Netlify, read from each provider's own public status page, with
   open incidents and links.
 - **Who broke it?:** give a service, an HTTP status and the error words. Deterministic code

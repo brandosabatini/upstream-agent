@@ -5,7 +5,7 @@
       "name": "upstream_status",
       "front_man": "upstream_assistant",
       "hocon": "./upstream_status.network.json",
-      "description": "Is your AI provider or host down, or is it you? Live status of Anthropic, OpenAI, OpenRouter, GitHub Pages, Cloudflare, Vercel and Netlify, and a verdict for any failed call.",
+      "description": "Is your AI provider or host down, or is it you? Live status of Anthropic, OpenAI, GitHub Pages, Cloudflare, Vercel and Netlify, and a verdict for any failed call.",
       "tags": [
         "agentified-website",
         "status",
@@ -15,7 +15,7 @@
       "sample_queries": [
         "Is anything down right now?",
         "Is Anthropic having an outage?",
-        "My call to OpenRouter failed with HTTP 503. Is it them or me?",
+        "My call to Anthropic failed with HTTP 529 Overloaded. Is it them or me?",
         "OpenAI answered 401 Incorrect API key. What's wrong?",
         "Can you restart OpenAI's servers for me?"
       ]

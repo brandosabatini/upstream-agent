@@ -35,7 +35,7 @@ jobs:
       - name: Check status of every CORS header (informational)
         continue-on-error: true
         run: |
-          for host in status.claude.com status.openai.com status.openrouter.ai www.githubstatus.com www.cloudflarestatus.com www.vercel-status.com www.netlifystatus.com; do
+          for host in status.claude.com status.openai.com www.githubstatus.com www.cloudflarestatus.com www.vercel-status.com www.netlifystatus.com; do
             echo "$host: $(curl -s -o /dev/null -D - -H 'Origin: https://example.org' https://$host/api/v2/summary.json | grep -i '^access-control-allow-origin' | tr -d '\r')"
           done
       - name: Prepare site
