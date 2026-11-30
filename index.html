@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upstream · Is your AI provider down, or is it you?</title>
+  <meta name="description" content="Live status of the AI providers and hosts agent sites depend on, and a verdict for any failed call. An open agentic website any agent site can call.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="logo"><span aria-hidden="true">⇡</span> Upstream</p>
+      <h1>Is your AI provider down, or is it you?</h1>
+      <p class="lead">Every agentic website runs on someone else's model and someone else's host. When a call fails, visitors only see an error. Upstream reads the providers' own status pages and gives a verdict: <strong>their outage, or your key, quota or settings</strong>. Any agent site can ask it, too.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="board-heading">
+      <div class="section-head">
+        <h2 id="board-heading">Right now</h2>
+        <button id="refresh" type="button">Check again</button>
+      </div>
+      <p id="board-status" role="status">Checking status pages…</p>
+      <ul id="board" class="board"></ul>
+      <p class="fine">Read live from each provider's public status page. If a browser can't read one, Upstream shows the copy its build saves every 15 minutes, with its time.</p>
+    </section>
+
+    <section aria-labelledby="diag-heading">
+      <h2 id="diag-heading">Who broke it?</h2>
+      <p>Enter the failed call. Code decides the verdict from the status code, the error words and the provider's live status, without AI and without a key.</p>
+      <form id="diag-form" class="diag-form">
+        <label>Service
+          <select id="diag-service" name="service" required></select>
+        </label>
+        <label>HTTP status
+          <input id="diag-code" name="http_status" type="number" min="100" max="599" placeholder="e.g. 503">
+        </label>
+        <label class="wide">Error text
+          <input id="diag-text" name="error_text" type="text" maxlength="500" placeholder="e.g. Overloaded (never paste your key)">
+        </label>
+        <button type="submit">Diagnose</button>
+      </form>
+      <div id="diagnosis" class="diagnosis" hidden role="status">
+        <p id="diagnosis-verdict" class="verdict"></p>
+        <p id="diagnosis-headline"></p>
+        <p id="diagnosis-advice" class="advice"></p>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Upstream</h2>
+      <p>Ask in plain words, such as "Is anything down?" or "OpenRouter gave me 503, is it them?"</p>
+      <p class="assistant-note">Your messages and the status data go to the LLM provider you choose in the settings below. Upstream only reads; nothing needs your confirmation.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="connect-heading">
+      <h2 id="connect-heading">Add Upstream to your agent site</h2>
+      <p>Let your own assistant check before it shows a visitor an error. Add two lines, and the visitor's browser asks Upstream after a consent card, on the visitor's own key:</p>
+<pre><code>// your-network.hocon, in the calling agent's "tools"
+"tools": ["<span class="self-url">https://brandosabatini.github.io/upstream-agent</span>/upstream_status"]
+
+// agent-manifest.json
+"allowed_peers": ["https://brandosabatini.github.io"]</code></pre>
+      <p>Upstream's action bridge shares its three reads (<code>get_status_board</code>, <code>check_service</code>, <code>diagnose_error</code>) with every site, because they return only what the providers' public status pages already show. Public files: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="upstream_status.network.json">upstream_status.network.json</a> · <a href="links.json">links.json</a> · <a href="status/snapshot.json">status/snapshot.json</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap fine">
+    <p>Upstream is an <a href="https://github.com/cognizant-ai-labs/agentic-web">Open Agentic Web</a> site. Not affiliated with any provider listed; statuses are the providers' own. <a href="https://github.com/brandosabatini/upstream-agent">Source</a> (Apache-2.0).</p>
+  </footer>
+</body>
+</html>

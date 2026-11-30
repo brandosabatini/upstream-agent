@@ -1,0 +1,51 @@
+name: Test, snapshot statuses and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Refresh the saved status snapshot every 15 minutes.
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: node --test "tests/*.test.mjs"
+      - name: Save status snapshot
+        run: node tools/snapshot.mjs
+      - name: Check status of every CORS header (informational)
+        continue-on-error: true
+        run: |
+          for host in status.claude.com status.openai.com status.openrouter.ai www.githubstatus.com www.cloudflarestatus.com www.vercel-status.com www.netlifystatus.com; do
+            echo "$host: $(curl -s -o /dev/null -D - -H 'Origin: https://example.org' https://$host/api/v2/summary.json | grep -i '^access-control-allow-origin' | tr -d '\r')"
+          done
+      - name: Prepare site
+        run: |
+          mkdir -p _site
+          cp -R index.html styles.css favicon.svg site.js site-actions.js site-actions-defs.js js runtime bridge status \
+            agent-manifest.json links.json agent-mcp.json upstream_status.network.json upstream_status.hocon .well-known _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "upstream_status",
+      "front_man": "upstream_assistant",
+      "aliases": [
+        "upstream_status",
+        "upstream_assistant"
+      ],
+      "url": "upstream_status"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
