@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   record:
@@ -33,3 +33,10 @@ jobs:
         with:
           name: upstream-media
           path: media
+      - name: Publish to the media branch
+        run: |
+          cd media
+          git init -q -b media
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Demo media from the live site"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media
