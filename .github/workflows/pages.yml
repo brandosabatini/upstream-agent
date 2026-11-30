@@ -23,6 +23,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,3 +51,17 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    # Check the live site the way another agent site's browser sees it, with the
+    # official check_partner script from the Open Agentic Web repository.
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the official checks
+        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web /tmp/agentic-web
+      - name: Check the live network as any other site would
+        run: node /tmp/agentic-web/skills/agentify-website/scripts/check_partner.mjs "${{ needs.deploy.outputs.page_url }}upstream_status"
