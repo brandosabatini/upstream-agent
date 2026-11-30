@@ -1,0 +1,35 @@
+name: Record demo media
+
+# Run by hand (Actions -> Record demo media -> Run workflow). Produces screenshots and a
+# silent screen recording of the live site as a downloadable artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y >/dev/null
+          npm install playwright@1
+          npx playwright install --with-deps chromium
+      - name: Record
+        run: node tools/media.mjs
+      - name: Convert the recording to MP4
+        run: |
+          sudo apt-get install -y ffmpeg >/dev/null
+          ffmpeg -y -i media/raw/*.webm -c:v libx264 -pix_fmt yuv420p -r 30 -movflags +faststart media/upstream-demo-silent.mp4
+          rm -rf media/raw
+          ls -la media
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-media
+          path: media
