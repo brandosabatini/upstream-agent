@@ -97,8 +97,10 @@ test("normalize: levels, open incidents only, https links only", () => {
     { name: "Old", status: "resolved", shortlink: "https://stspg.io/old" },
     { name: "Open", status: "monitoring", shortlink: "javascript:alert(1)" },
   ]), "live", "t");
-  assert.equal(s.level, "degraded");
+  // An open incident alone is listed but does not override the provider's own indicator.
+  assert.equal(s.level, "up");
   assert.deepEqual(s.incidents.map((i) => i.name), ["Open"]);
+  assert.equal(normalize(SERVICES[0], summary("none", "x", [], [{ name: "API", status: "partial_outage" }]), "live", "t").level, "degraded");
   assert.equal(s.incidents[0].link, SERVICES[0].page);
   assert.equal(normalize(SERVICES[0], summary("critical", "x"), "live", "t").level, "down");
   assert.equal(normalize(SERVICES[0], summary("maintenance", "x"), "live", "t").level, "maintenance");

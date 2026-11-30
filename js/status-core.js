@@ -75,8 +75,10 @@ export function normalize(service, summary, source, checkedAt) {
     .slice(0, 8)
     .map((component) => ({ name: String(component.name || "").slice(0, 120), status: String(component.status) }));
   let level = LEVELS[indicator] || "unknown";
-  // Some pages leave the indicator at "none" while a component is down or an incident is open.
-  if (level === "up" && (incidents.length || components.some((c) => c.status === "major_outage"))) {
+  // Trust the provider's own indicator. An open incident alone can be about another
+  // product (such as ChatGPT on OpenAI's page), so it is listed but does not change the
+  // level. Only a component the page marks as an outage does.
+  if (level === "up" && components.some((c) => c.status === "major_outage" || c.status === "partial_outage")) {
     level = "degraded";
   }
   if (level === "up" && maintenance.length) {
@@ -297,7 +299,9 @@ export function diagnose(args, status) {
       retry = "after_wait";
     } else {
       verdict = "transient";
-      headline = `${status.name} reports no incident, so this is likely a short server-side error.`;
+      headline = incident
+        ? `${status.name} reports its service as operational, so this is likely a short server-side error. It does list an open incident that may be related.${incidentLine}`
+        : `${status.name} reports no incident, so this is likely a short server-side error.`;
       advice = "Retry once after a few seconds. If it repeats for minutes, the status page may not have caught up yet.";
       retry = "now";
     }

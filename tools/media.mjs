@@ -30,12 +30,10 @@ async function diagnose(page, service, code, text) {
   await waitForBoard(page);
   await page.screenshot({ path: `${OUT}/1-status-board.png` });
   await diagnose(page, "anthropic", 529, "Overloaded");
-  await page.locator("#diag-heading").scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, -40));
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("diag-heading").getBoundingClientRect().top + window.scrollY - 40));
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/2-who-broke-it.png` });
-  await page.locator("#connect-heading").scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, -40));
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("connect-heading").getBoundingClientRect().top + window.scrollY - 40));
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/3-callable-by-any-agent-site.png` });
   await page.screenshot({ path: `${OUT}/0-full-page.png`, fullPage: true });
