@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "incident": {
+    "id": "INC-2026-041",
+    "title": "Checkout API latency & elevated errors",
+    "services": ["checkout-api", "payments-api", "postgres-primary", "inventory-api"],
+    "environment": "production",
+    "severity": "SEV-1",
+    "description": "Synthetic incident: checkout latency and 5xx errors rose shortly after a database connection-pool configuration change."
+  },
+  "evidence": [
+    {"id":"EV-001","type":"deployment","timestamp":"2026-11-18T14:02:00Z","service":"checkout-api","source":"deployment-controller","summary":"checkout-api v2.8.4 deployed","payload":{"version":"2.8.4","change":"connection pool max changed from 40 to 120","actor":"release-pipeline"}},
+    {"id":"EV-002","type":"metric","timestamp":"2026-11-18T14:04:00Z","service":"postgres-primary","source":"prometheus","summary":"Active database connections increased","payload":{"metric":"db_connections_active","value":118,"unit":"connections","baseline":36}},
+    {"id":"EV-003","type":"metric","timestamp":"2026-11-18T14:05:00Z","service":"checkout-api","source":"prometheus","summary":"Request latency p95 crossed 2 seconds","payload":{"metric":"http_request_duration_p95","value":2.4,"unit":"seconds","baseline":0.18}},
+    {"id":"EV-004","type":"alert","timestamp":"2026-11-18T14:06:00Z","service":"checkout-api","source":"alertmanager","summary":"Checkout API elevated 5xx rate","payload":{"alert":"High5xxRate","value":"8.7%","threshold":"2%","status":"firing"}},
+    {"id":"EV-005","type":"log","timestamp":"2026-11-18T14:06:30Z","service":"checkout-api","source":"loki","summary":"Database acquisition timeout","payload":{"level":"ERROR","message":"Timeout waiting for an available database connection after 3000ms","trace_id":"tr-9f31"}},
+    {"id":"EV-006","type":"metric","timestamp":"2026-11-18T14:07:00Z","service":"postgres-primary","source":"prometheus","summary":"Database connection utilization near configured limit","payload":{"metric":"db_connections_utilization","value":0.98,"unit":"ratio","baseline":0.31}},
+    {"id":"EV-007","type":"log","timestamp":"2026-11-18T14:08:00Z","service":"payments-api","source":"loki","summary":"Downstream payment requests queued","payload":{"level":"WARN","message":"Request queue depth 840; upstream checkout latency elevated"}},
+    {"id":"EV-008","type":"alert","timestamp":"2026-11-18T14:09:00Z","service":"payments-api","source":"alertmanager","summary":"Payment processing queue backlog","payload":{"alert":"PaymentQueueDepthHigh","value":840,"threshold":200,"status":"firing"}},
+    {"id":"EV-009","type":"dependency","timestamp":"2026-11-18T14:09:30Z","service":"checkout-api","source":"service-catalog","summary":"checkout-api depends on postgres-primary","payload":{"from":"checkout-api","to":"postgres-primary","relationship":"synchronous database access"}},
+    {"id":"EV-010","type":"dependency","timestamp":"2026-11-18T14:09:40Z","service":"checkout-api","source":"service-catalog","summary":"checkout-api calls payments-api","payload":{"from":"checkout-api","to":"payments-api","relationship":"synchronous HTTP call"}},
+    {"id":"EV-011","type":"metric","timestamp":"2026-11-18T14:11:00Z","service":"inventory-api","source":"prometheus","summary":"Inventory service latency remained stable","payload":{"metric":"http_request_duration_p95","value":0.12,"unit":"seconds","baseline":0.11}},
+    {"id":"EV-012","type":"log","timestamp":"2026-11-18T14:12:00Z","service":"checkout-api","source":"loki","summary":"Connection pool saturation confirmed","payload":{"level":"ERROR","message":"HikariPool-1 - Connection is not available, request timed out after 3000ms"}},
+    {"id":"EV-013","type":"deployment","timestamp":"2026-11-18T14:18:00Z","service":"checkout-api","source":"deployment-controller","summary":"Rollback to checkout-api v2.8.3 initiated","payload":{"version":"2.8.3","reason":"incident mitigation"}},
+    {"id":"EV-014","type":"metric","timestamp":"2026-11-18T14:22:00Z","service":"postgres-primary","source":"prometheus","summary":"Active connections returned toward baseline","payload":{"metric":"db_connections_active","value":42,"unit":"connections","baseline":36}},
+    {"id":"EV-015","type":"metric","timestamp":"2026-11-18T14:24:00Z","service":"checkout-api","source":"prometheus","summary":"Checkout latency recovered","payload":{"metric":"http_request_duration_p95","value":0.21,"unit":"seconds","baseline":0.18}},
+    {"id":"EV-016","type":"alert","timestamp":"2026-11-18T14:25:00Z","service":"checkout-api","source":"alertmanager","summary":"High 5xx alert resolved","payload":{"alert":"High5xxRate","status":"resolved"}}
+  ]
+}

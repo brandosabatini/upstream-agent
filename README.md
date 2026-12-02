@@ -71,3 +71,14 @@ The [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). Ups
 not affiliated with any provider it lists; the statuses are the providers' own.
 
 License: Apache-2.0.
+
+
+---
+
+## TRACEFORGE — Hackathon prototype
+
+A new, standalone incident-reconstruction laboratory lives in [`traceforge/`](traceforge/).
+
+Open [the TRACEFORGE demo](https://brandosabatini.github.io/upstream-agent/traceforge/) after the branch is merged and GitHub Pages finishes publishing. To run before that, follow the instructions in [traceforge/README.md](traceforge/README.md).
+
+TRACEFORGE is a separate project from Upstream. The shared repository is only a temporary branch-based staging location for the hackathon submission; no Upstream application files were replaced.
