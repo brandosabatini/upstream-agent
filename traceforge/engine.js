@@ -25,7 +25,7 @@ export function analyzeIncident(bundle){
  const dbPressure=poolMetrics.filter(x=>/db_connections|connection utilization/i.test(JSON.stringify(x.payload))||/connections increased|utilization/i.test(x.summary));
  const checkoutLatency=latency.filter(x=>x.service==="checkout-api");
  if(changes.length&&poolLogs.length&&dbPressure.length){
-   const evidence=[...changes,...dbPressure,...poolLogs,...checkoutLatency.filter(x=>near(x, poolLogs[0],10))];
+   const evidence=[...changes,...dbPressure,...poolLogs,...checkoutLatency.filter(x=>near(x,poolLogs[0],10))];
    hypotheses.push({id:"H-POOL",title:"Database connection-pool saturation after deployment",score:Math.min(96,50+Math.min(15,dbPressure.length*5)+Math.min(15,poolLogs.length*7)+Math.min(10,checkoutLatency.length*3)+(rollback.length?6:0)),explanation:"A configuration-changing deployment is followed by database connection pressure and explicit connection-acquisition timeout logs. Checkout latency rises in the same window. This is a strong, testable explanation for the observed failure sequence, but time order alone does not establish that the deployment was the sole cause.",counterEvidence:stable.length?stable.map(x=>x.service+" remained stable").join("; "):"No direct counter-signal captured in this evidence bundle.",evidenceIds:ids([...new Map(evidence.map(x=>[x.id,x])).values()])});
  }
  const queueLogs=logs.filter(x=>/queue|backlog/i.test(x.summary+" "+JSON.stringify(x.payload)));
@@ -35,10 +35,9 @@ export function analyzeIncident(bundle){
  if(stable.length)hypotheses.push({id:"H-SCOPE",title:"Observed impact appears service-local, not fleet-wide",score:Math.min(75,42+stable.length*10),explanation:"An adjacent service reports stable latency during the incident window. This narrows the observed blast radius, but telemetry may not cover all services, regions or request paths.",counterEvidence:"Only a small number of stable-service samples are present; absence of evidence is not evidence of absence.",evidenceIds:ids(stable)});
  if(rollback.length&&recovery.length)hypotheses.push({id:"H-ROLLBACK",title:"Rollback temporally precedes recovery",score:Math.min(90,52+rollback.length*10+recovery.length*8),explanation:"A rollback is followed by database connection counts and checkout latency moving toward baseline. This supports rollback as an effective mitigation. It does not isolate which configuration change caused the failure.",counterEvidence:"No controlled comparison, staged rollout or counterfactual run is available.",evidenceIds:ids([...rollback,...recovery])});
  hypotheses.sort((a,b)=>b.score-a.score);
- // Relationship edges only express explicit dependency records or close-in-time observations on the same service.
  const edgeSet=new Set(),edges=[],addEdge=(a,b,kind)=>{if(!a||!b||a===b)return;const key=[a,b].sort().join("|");if(!edgeSet.has(key)){edgeSet.add(key);edges.push({from:a,to:b,kind})}};
  const byService=new Map();for(const e of ev){const list=byService.get(e.service)||[];list.push(e);byService.set(e.service,list)}
  for(const list of byService.values())for(let i=1;i<list.length;i++)if(ms(list[i].timestamp)-ms(list[i-1].timestamp)<=5*60e3)addEdge(list[i-1].id,list[i].id,"same-service temporal proximity");
- deps.forEach(d=>{const from=d.payload?.from,to=d.payload?.to;const left=ev.filter(x=>x.service===from&&x.id!==d.id),right=ev.filter(x=>x.service===to&&x.id!==d.id);for(const a of left)for(const b of right)if(near(a,b,10)){addEdge(a.id,b.id,"declared service dependency; temporal proximity");break}});
+ deps.forEach(d=>{const from=d.payload?.from,to=d.payload?.to,left=ev.filter(x=>x.service===from&&x.id!==d.id),right=ev.filter(x=>x.service===to&&x.id!==d.id);for(const a of left)for(const b of right)if(near(a,b,10)){addEdge(a.id,b.id,"declared service dependency; temporal proximity");break}});
  return{windowMinutes:Math.max(0,Math.round((last-first)/60000)),clusters:edges,hypotheses,graph:{nodes:ev.map(e=>({id:e.id,type:e.type,service:e.service})),edges},counts:{deployment:deployments.length,alert:alerts.length,log:logs.length,metric:metrics.length,dependency:deps.length}};
 }
