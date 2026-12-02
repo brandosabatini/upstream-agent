@@ -27,10 +27,14 @@ function renderHypotheses(){
   $("hypotheses").querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>inspect(b.dataset.id)));
 }
 function renderGraph(){
-  const nodes=analysis.graph.nodes,edges=analysis.graph.edges,positions=new Map(),xs=[100,285,470,655,840],ys=[85,245];
-  nodes.forEach((n,i)=>positions.set(n.id,{x:xs[i%5],y:ys[Math.floor(i/5)%2]}));
-  let svg="";edges.forEach(e=>{const a=positions.get(e.from),b=positions.get(e.to);if(a&&b)svg+=`<line class="graph-edge" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`});
-  nodes.forEach(n=>{const p=positions.get(n.id),ev=currentEvidence(n.id);if(!p||!ev)return;svg+=`<g class="graph-node" data-id="${escapeHTML(n.id)}" tabindex="0" role="button"><circle cx="${p.x}" cy="${p.y}" r="22" fill="${COLORS[ev.type]||"#6ee7c2"}" fill-opacity=".2" stroke="${COLORS[ev.type]||"#6ee7c2"}"/><text x="${p.x}" y="${p.y+3}">${escapeHTML(n.id.replace("EV-",""))}</text><text x="${p.x}" y="${p.y+39}" style="font-size:9px">${escapeHTML(ev.service)}</text></g>`});
+  const nodes=analysis.graph.nodes,edges=analysis.graph.edges,positions=new Map();
+  // Four-column grid: all 16 demo evidence nodes remain visible without overlap.
+  const columns=4,xs=[120,360,600,840],rowGap=112,top=64;
+  nodes.forEach((n,i)=>positions.set(n.id,{x:xs[i%columns],y:top+Math.floor(i/columns)*rowGap}));
+  let svg="";
+  edges.forEach(e=>{const a=positions.get(e.from),b=positions.get(e.to);if(a&&b)svg+=`<line class="graph-edge" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`});
+  nodes.forEach(n=>{const p=positions.get(n.id),ev=currentEvidence(n.id);if(!p||!ev)return;const service=ev.service.replace(/-api$/,"");svg+=`<g class="graph-node" data-id="${escapeHTML(n.id)}" tabindex="0" role="button"><circle cx="${p.x}" cy="${p.y}" r="19" fill="${COLORS[ev.type]||"#6ee7c2"}" fill-opacity=".2" stroke="${COLORS[ev.type]||"#6ee7c2"}"/><text x="${p.x}" y="${p.y+3}">${escapeHTML(n.id.replace("EV-",""))}</text><text x="${p.x}" y="${p.y+34}" style="font-size:9px">${escapeHTML(service)}</text></g>`});
+  $("graph").setAttribute("viewBox","0 0 960 455");
   $("graph").innerHTML=svg||'<text x="30" y="40" fill="#9fb1bf">Not enough evidence for a relationship map.</text>';
   $("graph").querySelectorAll("[data-id]").forEach(n=>{n.addEventListener("click",()=>inspect(n.dataset.id));n.addEventListener("keydown",e=>{if(e.key==="Enter")inspect(n.dataset.id)})});
 }
