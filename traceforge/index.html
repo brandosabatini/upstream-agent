@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <meta name="description" content="TRACEFORGE reconstructs production incidents from evidence, with transparent causal hypotheses and a complete audit trail.">
+  <title>TRACEFORGE — Incident Reconstruction Laboratory</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TRACEFORGE home"><span class="brand-mark">T</span><span>TRACE<span class="brand-light">FORGE</span><small>INCIDENT RECONSTRUCTION LAB</small></span></a>
+    <div class="top-meta"><span class="live-dot"></span> LOCAL ANALYSIS <span class="separator">/</span> DEMO ENVIRONMENT</div>
+    <button id="export" class="button button-quiet">Export report ↗</button>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div><p class="eyebrow">FORENSIC WORKSPACE <span>v0.1.0</span></p><h1>Reconstruct what<br><em>actually happened.</em></h1><p class="hero-copy">A traceable chain from raw signals to defensible hypotheses. No black-box verdicts. No invented certainty.</p></div>
+      <div class="incident-stamp"><span>ACTIVE CASE</span><strong id="case-id">INC-2026-041</strong><small id="case-range">—</small><span class="severity">SEV-1 · SIMULATED</span></div>
+    </section>
+    <section class="toolbar">
+      <div class="case-title"><span class="case-icon">✳</span><div><strong id="incident-title">Checkout API latency & elevated errors</strong><small id="incident-subtitle">payments · checkout · production</small></div></div>
+      <div class="toolbar-actions"><label class="upload button button-outline">Load evidence JSON<input id="file-input" type="file" accept=".json,application/json"></label><button id="reset" class="button button-quiet">Reset demo</button></div>
+    </section>
+    <section class="metric-grid" aria-label="Incident summary">
+      <article class="metric"><span>Evidence records</span><strong id="metric-evidence">—</strong><small>normalized observations</small></article>
+      <article class="metric"><span>Time window</span><strong id="metric-window">—</strong><small>first to last signal</small></article>
+      <article class="metric"><span>Correlated clusters</span><strong id="metric-clusters">—</strong><small>rule-based relationships</small></article>
+      <article class="metric"><span>Hypotheses</span><strong id="metric-hypotheses">—</strong><small>ranked · evidence-linked</small></article>
+    </section>
+    <section class="workspace-grid">
+      <article class="panel timeline-panel">
+        <div class="panel-head"><div><p class="eyebrow">01 / SEQUENCE</p><h2>Incident timeline</h2></div><div class="legend"><span><i class="legend-dot deploy"></i>Deploy</span><span><i class="legend-dot alert"></i>Alert</span><span><i class="legend-dot log"></i>Log</span><span><i class="legend-dot metric"></i>Metric</span></div></div>
+        <div id="timeline" class="timeline" aria-label="Chronological evidence timeline"></div>
+      </article>
+      <article class="panel hypotheses-panel">
+        <div class="panel-head"><div><p class="eyebrow">02 / REASONING</p><h2>Root-cause hypotheses</h2></div><span class="tag">DETERMINISTIC</span></div>
+        <p class="panel-intro">Ranked by explicit evidence rules. Scores indicate investigation priority, not statistical probability.</p>
+        <div id="hypotheses" class="hypotheses"></div>
+      </article>
+    </section>
+    <section class="panel graph-panel">
+      <div class="panel-head"><div><p class="eyebrow">03 / RELATIONSHIPS</p><h2>Evidence relationship map</h2></div><span class="tag">TEMPORAL + SERVICE LINKS</span></div>
+      <p class="panel-intro">Edges represent observed dependencies or rule-based temporal relationships—not proof of causation. Select a node to inspect its evidence.</p>
+      <div class="graph-wrap"><svg id="graph" viewBox="0 0 960 330" role="img" aria-label="Evidence relationship graph"></svg></div>
+    </section>
+    <section class="lower-grid">
+      <article class="panel evidence-panel"><div class="panel-head"><div><p class="eyebrow">04 / SOURCE MATERIAL</p><h2>Evidence register</h2></div><span id="evidence-count" class="tag">0 RECORDS</span></div><div class="filters"><input id="search" type="search" placeholder="Filter evidence…" aria-label="Filter evidence"><select id="type-filter" aria-label="Filter by evidence type"><option value="all">All types</option><option>deployment</option><option>alert</option><option>log</option><option>metric</option><option>dependency</option></select></div><div id="evidence-list" class="evidence-list"></div></article>
+      <article class="panel inspector"><div class="panel-head"><div><p class="eyebrow">05 / INSPECTION</p><h2>Evidence inspector</h2></div></div><div id="inspector-content" class="inspector-content"><div class="empty-state"><span>◎</span><strong>Select an evidence record</strong><p>Inspect original payload, source, timestamp and the reasoning that references it.</p></div></div></article>
+    </section>
+    <section class="panel methodology"><div><p class="eyebrow">METHOD / TRUST BOUNDARIES</p><h2>What TRACEFORGE knows<br>— and what it doesn't.</h2></div><div class="method-columns"><div><strong><span class="method-key fact"></span>Observed fact</strong><p>Directly present in an imported record. Always linkable to a source ID.</p></div><div><strong><span class="method-key corr"></span>Correlation</strong><p>Two signals meet an explicit time, service or dependency rule.</p></div><div><strong><span class="method-key hyp"></span>Hypothesis</strong><p>A testable explanation supported by evidence, with counter-evidence shown.</p></div><div><strong><span class="method-key unknown"></span>Unknown</strong><p>Missing telemetry or competing explanations. Never silently filled in.</p></div></div></section>
+    <footer><span>TRACEFORGE <b>·</b> EVIDENCE BEFORE EXPLANATION</span><span>All demo data is synthetic · Analysis runs locally in your browser</span></footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
