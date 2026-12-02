@@ -18,7 +18,7 @@ The included scenario is synthetic: a checkout service experiences latency and e
 
 ## How we built it
 
-I built the prototype with vanilla JavaScript modules, HTML and CSS. The analysis engine is separate from the interface so that the rules can be tested independently. The evidence bundle is JSON, the relationship map is rendered with SVG, and the report is generated as Markdown in the browser. I used AI-assisted development to help iterate on the implementation and documentation, then reviewed the design and kept the runtime analysis rules deterministic and testable.
+I built the prototype with vanilla JavaScript modules, HTML and CSS. The analysis engine is separate from the interface so that the rules can be tested independently. The evidence bundle is JSON, the relationship map is rendered with SVG, and the report is generated as Markdown in the browser. I used AI-assisted development to help iterate on the implementation and documentation, then reviewed the design and kept the runtime analysis rules deterministic and testable. The cover artwork in the submission gallery is AI-generated concept art; the interface preview is a static visual preview based on the implemented design and synthetic data, not a production screenshot.
 
 I deliberately kept the first version local and deterministic: no backend, no external API key and no third-party service is required to run the demonstration. The current engine uses transparent rules to identify time proximity, same-service sequences and declared service dependencies, then creates a small set of evidence-linked hypotheses. The test suite uses Node.js's built-in test runner.
 
