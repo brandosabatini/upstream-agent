@@ -32,6 +32,10 @@ jobs:
           node-version: 22
       - name: Test
         run: node --test "tests/*.test.mjs"
+      - name: Check the network with the spec's own build script
+        run: |
+          git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web /tmp/agentic-web
+          node /tmp/agentic-web/skills/agentify-website/scripts/build_network.mjs upstream_status.hocon --manifest agent-manifest.json --check
       - name: Save status snapshot
         run: node tools/snapshot.mjs
       - name: Check status of every CORS header (informational)
