@@ -1,0 +1,68 @@
+{
+  "site": "https://brandosabatini.github.io/upstream-agent/",
+  "model": "replay",
+  "startedAt": 0.348,
+  "endedAt": 83.875,
+  "timeline": [
+    {
+      "t": 0.35,
+      "caption": "Your agent's call failed. Is the provider down, or is it you?",
+      "sub": "Upstream: an open agentic website that answers it, for people and for other agents"
+    },
+    {
+      "t": 6.85,
+      "caption": "Live status of the AI providers and hosts agent sites run on",
+      "sub": "Read in your browser from each provider's own public status page"
+    },
+    {
+      "t": 16.75,
+      "caption": "Every card says live or snapshot, and when",
+      "sub": "A CI job saves all statuses every 15 minutes as the fallback"
+    },
+    {
+      "t": 22.76,
+      "caption": "Who broke it? Code decides the verdict",
+      "sub": "Status code + error words + the provider's live status. No AI, no key"
+    },
+    {
+      "t": 32.15,
+      "caption": "Same form, different failure: a 401 is your key, not an outage",
+      "sub": "Eight verdicts, each one pinned by a unit test"
+    },
+    {
+      "t": 43.51,
+      "caption": "Ask Upstream: an agent network running in your browser",
+      "sub": "Open Agentic Web runtime. Bring your own key: Otari, OpenRouter, Google, Groq..."
+    },
+    {
+      "t": 50.25,
+      "caption": "",
+      "sub": ""
+    },
+    {
+      "t": 54.45,
+      "caption": "The agent calls the site's own action: website_diagnose_error",
+      "sub": "The verdict comes from code. The model only explains it"
+    },
+    {
+      "t": 62.48,
+      "caption": "Every step is traced: which agent, which tool, which origin",
+      "sub": "Developer view: the network, its website tools and the execution log"
+    },
+    {
+      "t": 71.18,
+      "caption": "Any agentic website can call Upstream: two lines",
+      "sub": "Its action bridge shares three read-only actions with every origin"
+    },
+    {
+      "t": 77.68,
+      "caption": "Public, conforming files: manifest, network JSON, links, snapshot",
+      "sub": "Validated by the spec's own build_network and check_partner scripts in CI"
+    },
+    {
+      "t": 83.07,
+      "caption": "",
+      "sub": ""
+    }
+  ]
+}
