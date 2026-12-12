@@ -140,7 +140,7 @@ const OVERLAY = (options) => {
     window.__replayNote = (text) => {
       const note = document.createElement("div");
       note.textContent = text;
-      note.style.cssText = "position:fixed;left:14px;top:12px;z-index:2147483647;pointer-events:none;background:rgba(255,255,255,.92);color:#334;font:500 15px/1.3 Inter,system-ui,sans-serif;padding:6px 12px;border:1px solid #ccd;border-radius:8px";
+      note.style.cssText = "position:fixed;left:14px;bottom:12px;z-index:2147483647;pointer-events:none;background:rgba(255,255,255,.92);color:#334;font:500 15px/1.3 Inter,system-ui,sans-serif;padding:6px 12px;border:1px solid #ccd;border-radius:8px";
       document.documentElement.appendChild(note);
     };
     window.__caption = (title, sub, top) => {
