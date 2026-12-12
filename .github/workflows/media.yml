@@ -1,9 +1,19 @@
 name: Record demo media
 
-# Run by hand (Actions -> Record demo media -> Run workflow). Produces screenshots and a
-# silent screen recording of the live site as a downloadable artifact.
+# Run by hand (Actions -> Record demo media -> Run workflow). Records 3:2 screenshots and
+# a captioned 1080p screen recording of the site at its public address, with live status
+# data, and publishes them to the media branch. See tools/media.mjs.
+#
+# Optional secret UPSTREAM_DEMO_LLM_KEY (with variables UPSTREAM_DEMO_LLM_ROUTER and
+# UPSTREAM_DEMO_LLM_MODEL): "Ask Upstream" then runs on a real model. Without it, the
+# model's replies are replayed and the video says so on screen.
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: "Serve this branch's files at the public address (preview before deploy)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,12 +31,18 @@ jobs:
           npm init -y >/dev/null
           npm install playwright@1
           npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-inter >/dev/null || true
       - name: Record
+        env:
+          SERVE_FROM: ${{ inputs.preview && '.' || '' }}
+          LLM_KEY: ${{ secrets.UPSTREAM_DEMO_LLM_KEY }}
+          LLM_ROUTER: ${{ vars.UPSTREAM_DEMO_LLM_ROUTER }}
+          LLM_MODEL: ${{ vars.UPSTREAM_DEMO_LLM_MODEL }}
         run: node tools/media.mjs
       - name: Convert the recording to MP4
         run: |
           sudo apt-get install -y ffmpeg >/dev/null
-          ffmpeg -y -i media/raw/*.webm -c:v libx264 -pix_fmt yuv420p -r 30 -movflags +faststart media/upstream-demo-silent.mp4
+          ffmpeg -y -i media/raw/*.webm -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 30 -movflags +faststart media/upstream-demo-captioned.mp4
           rm -rf media/raw
           ls -la media
       - uses: actions/upload-artifact@v4
@@ -38,5 +54,5 @@ jobs:
           cd media
           git init -q -b media
           git add -A
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Demo media from the live site"
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Demo media from the site (${{ github.ref_name }}, preview=${{ inputs.preview }})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media

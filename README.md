@@ -21,6 +21,14 @@ people **and for other agent sites**.
   (`get_status_board`, `check_service`, `diagnose_error`) with every origin, because they
   return only what the providers' public status pages already publish.
 
+![Upstream: live status board](docs/images/1-status-board.png)
+
+| Who broke it? | Ask Upstream | Callable by any agent site |
+| --- | --- | --- |
+| ![Verdict from code](docs/images/2-who-broke-it.png) | ![Browser agent network](docs/images/3-ask-upstream.png) | ![Two lines to add it](docs/images/4-callable-by-any-agent-site.png) |
+
+**Demo video:** recorded at the public address by `tools/media.mjs` ([media branch](https://github.com/brandosabatini/upstream-agent/tree/media)); narration script in [docs/video-script.md](docs/video-script.md).
+
 ## Add Upstream to your agent site
 
 ```hocon
@@ -57,7 +65,7 @@ Design choices:
 ## Checks
 
 ```shell
-node <agentic-web>/skills/agentify-website/scripts/build_network.mjs upstream_status.hocon --manifest agent-manifest.json --check
+node <agentic-web>/skills/agentify-website/scripts/build_network.mjs upstream_status.hocon --manifest agent-manifest.json --check   # also run in CI before every deploy
 node --test "tests/*.test.mjs"
 node <agentic-web>/skills/agentify-website/scripts/check_partner.mjs https://brandosabatini.github.io/upstream-agent/upstream_status
 ```

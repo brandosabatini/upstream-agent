@@ -81,7 +81,7 @@ How to work:
 - Lead with the answer in one sentence: who is at fault, or which services are not operational. Then the incident link and the advice.
 {cruse_rules}
 """,
-            "tools": []
+            "tools": ["website_get_status_board", "website_check_service", "website_diagnose_error"]
         }
     ]
 }
