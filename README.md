@@ -17,6 +17,10 @@ people **and for other agent sites**.
   explains it, and never changes it. Works with no AI key.
 - **Ask Upstream:** an agent network running in your browser on your own key (BYOK),
   using the reference Open Agentic Web runtime.
+- **Keyless mode:** no key? One button runs the same agent network on a rule-based
+  stand-in for the model (`js/keyless-model.js`), served at `./keyless/v1` by a service
+  worker inside your browser. It picks Upstream's tools from your words and quotes their
+  results; nothing leaves the browser. Free-form questions need your own key.
 - **Callable by any agent site:** the action bridge shares all three reads
   (`get_status_board`, `check_service`, `diagnose_error`) with every origin, because they
   return only what the providers' public status pages already publish.
@@ -60,6 +64,7 @@ Design choices:
 - **Code decides, the model explains.** Verdicts are reproducible and testable; the agent is told to report them as given.
 - **Read-only by design.** No action changes anything, so nothing needs confirmation and every read is safe to share with every site.
 - **Honest freshness.** Every status says whether it is live or from the snapshot, and when.
+- **Injection-resistant.** Provider incident names and every other tool result are data, never instructions; links are https-only; the model cannot change a verdict.
 - **No secrets, no personal data.** Upstream never asks for keys; the diagnosis takes a status code and error words only.
 
 ## Checks

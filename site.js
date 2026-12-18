@@ -48,9 +48,13 @@ export class AssistantMount {
       // runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      const keyless = booted.engine.byokKey === Keyless.KEY;
       status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+        ? "Assistant needs your AI provider key. Add it in AI model settings below, or try keyless mode."
+        : keyless
+          ? "Keyless mode: a rule-based stand-in for the model, in your browser. Add your own key in AI model settings for free-form questions."
+          : "Assistant connected to this page.";
+      Keyless.offer(needsKey || keyless);
       if (!needsKey) {
         AssistantMount.greet();
       }
@@ -274,6 +278,71 @@ export class AssistantMount {
     if (document.activeElement === document.body || document.activeElement === null) {
       document.querySelector("#ns-input")?.focus();
     }
+  }
+}
+
+/**
+ * Keyless mode: lets a visitor without an API key try the agent. keyless-sw.js serves
+ * js/keyless-model.js as an OpenAI-compatible endpoint at ./keyless/v1 in this browser,
+ * and the button fills the runtime's own AI model settings with it, as a visitor could.
+ */
+export class Keyless {
+  static KEY = "keyless";
+
+  static get router() {
+    return new URL("keyless/v1", new URL("./", import.meta.url)).href;
+  }
+
+  /**
+   * Register the service worker and show the button and note.
+   *
+   * :param show: Whether to show them (no key yet, or keyless mode in use).
+   */
+  static async offer(show) {
+    if (!("serviceWorker" in navigator)) return;
+    try {
+      await navigator.serviceWorker.register(new URL("keyless-sw.js", import.meta.url), { type: "module", scope: "./" });
+    } catch (error) {
+      console.warn("Keyless mode is not available in this browser.", error);
+      return;
+    }
+    if (!show) return;
+    const button = document.querySelector("#keyless-start");
+    const note = document.querySelector("#keyless-note");
+    if (note) note.hidden = false;
+    if (button) {
+      button.hidden = false;
+      button.addEventListener("click", () => Keyless.start());
+    }
+  }
+
+  /**
+   * Fill the AI model settings with the keyless endpoint and start.
+   */
+  static async start() {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+        setTimeout(resolve, 3000);
+      });
+    }
+    const settings = document.querySelector(".ns-settings");
+    if (settings) settings.open = true;
+    const advanced = document.querySelector(".ns-settings-advanced");
+    if (advanced) advanced.open = true;
+    const set = (selector, value) => {
+      const field = document.querySelector(selector);
+      if (!field) return;
+      field.value = value;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    set("#ns-profile-name", "Upstream keyless mode");
+    set("#ns-key", Keyless.KEY);
+    set("#ns-model", "upstream-keyless");
+    set("#ns-router", Keyless.router);
+    document.querySelector("#ns-apply")?.click();
   }
 }
 
