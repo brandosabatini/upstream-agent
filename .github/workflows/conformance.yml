@@ -1,0 +1,33 @@
+name: Stage 1 conformance check
+
+# Runs the judges' own Stage 1 script (conformance/check_site.mjs from the agentic-web repo)
+# against the live site, daily and on demand, so a spec change can't fail us silently.
+# With the optional secret CONFORMANCE_OTARI_API_KEY it also makes the check's one real
+# model request.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/conformance.yml"]
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the official checks
+        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web /tmp/agentic-web
+      - name: Run check_site.mjs on the live site
+        env:
+          CONFORMANCE_OTARI_API_KEY: ${{ secrets.CONFORMANCE_OTARI_API_KEY }}
+        run: |
+          cd /tmp/agentic-web
+          git log -1 --format='agentic-web %h %ci'
+          node conformance/check_site.mjs https://brandosabatini.github.io/upstream-agent/
