@@ -57,6 +57,10 @@
       <p>Ask in plain words, such as "Is anything down?" or "Claude gave me 529 Overloaded, is it them?"</p>
       <p class="assistant-note">Your messages and the status data go to the LLM provider you choose in the settings below. Upstream only reads; nothing needs your confirmation.</p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div class="keyless-row">
+        <button id="keyless-start" type="button" hidden>No key? Try keyless mode</button>
+        <span id="keyless-note" class="fine" hidden>Keyless mode runs a rule-based stand-in for the model inside your browser: it still runs this agent network and its tools, and quotes their results. For free-form questions, add your own key in AI model settings.</span>
+      </div>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
         <div class="assistant-panels">
